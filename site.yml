@@ -13,7 +13,18 @@
             - name: "video"
               value: "eDP-1:d"
 
+    - role: fedora.linux_system_roles.sshd
+      sshd_config:
+        PermitRootLogin: false
+        PasswordAuthentication: false
+
   tasks:
+    - name: Create systemd-logind configuration directory
+      ansible.builtin.file:
+        path: /etc/systemd/logind.conf.d
+        state: directory
+        mode: "0755"
+
     - name: Configure lid switch behaviour
       ansible.builtin.copy:
         dest: /etc/systemd/logind.conf.d/99-ignore-lid-switch.conf
