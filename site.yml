@@ -1,0 +1,14 @@
+---
+- name: Configure server
+  hosts: server
+  gather_facts: false
+  become: true
+
+  roles:
+    - role: fedora.linux_system_roles.bootloader
+      bootloader_reboot_ok: true
+      bootloader_settings:
+        - kernel: "ALL"
+          options:
+            - name: "video"
+              value: "eDP-1:d"
