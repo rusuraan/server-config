@@ -12,3 +12,19 @@
           options:
             - name: "video"
               value: "eDP-1:d"
+
+  tasks:
+    - name: Configure lid switch behaviour
+      ansible.builtin.copy:
+        dest: /etc/systemd/logind.conf.d/99-ignore-lid-switch.conf
+        mode: "0644"
+        content: |
+          [Login]
+          HandleLidSwitch=ignore
+      notify: Reload systemd-logind
+
+  handlers:
+    - name: Reload systemd-logind
+      ansible.builtin.systemd_service:
+        name: systemd-logind
+        state: reloaded
