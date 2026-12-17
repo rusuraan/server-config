@@ -22,7 +22,6 @@
       cockpit_packages:
         - cockpit-files
         - cockpit-podman
-      cockpit_transactional_update_reboot_ok: true
 
     - role: fedora.linux_system_roles.storage
       storage_safe_mode: true
@@ -119,7 +118,6 @@
           - dnf5-automatic.timer
         systemd_started_units:
           - dnf5-automatic.timer
-        systemd_transactional_update_reboot_ok: true
 
     - name: Swap to full ffmpeg
       ansible.builtin.dnf:
