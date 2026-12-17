@@ -52,41 +52,6 @@
           HandleLidSwitch=ignore
       notify: Reload systemd-logind
 
-    - name: Gather distribution facts
-      ansible.builtin.setup:
-        gather_subset:
-          - '!all'
-          - '!min'
-          - 'distribution'
-      when: ansible_facts['distribution_major_version'] is not defined
-
-    - name: Install distribution GPG keys
-      ansible.builtin.dnf:
-        name: distribution-gpg-keys
-        state: present
-
-    - name: Import RPM Fusion GPG keys
-      ansible.builtin.rpm_key:
-        key: "/usr/share/distribution-gpg-keys/rpmfusion/RPM-GPG-KEY-rpmfusion-{{ item }}-fedora-{{ ansible_facts['distribution_major_version'] }}"
-        state: present
-      loop:
-        - free
-        - nonfree
-
-    - name: Install RPM fusion repositories
-      ansible.builtin.dnf:
-        name:
-          - "https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
-          - "https://mirrors.rpmfusion.org/nonfree/fedora/rpmfusion-nonfree-release-{{ ansible_facts['distribution_major_version'] }}.noarch.rpm"
-        state: present
-
-    - name: Install RPM Fusion tainted repositories
-      ansible.builtin.dnf:
-        name:
-          - rpmfusion-free-release-tainted
-          - rpmfusion-nonfree-release-tainted
-        state: present
-
     - name: Install dnf5 automatic service
       ansible.builtin.dnf:
         name: dnf5-plugin-automatic
@@ -119,39 +84,8 @@
         systemd_started_units:
           - dnf5-automatic.timer
 
-    - name: Swap to full ffmpeg
-      ansible.builtin.dnf:
-        name: ffmpeg
-        state: present
-        allowerasing: true
-
-    - name: Install additional codec
-      ansible.builtin.dnf:
-        name: "@multimedia"
-        state: present
-        install_weak_deps: false
-        exclude: PackageKit-gstreamer-plugin
-
-    - name: Install hardware accelerated codec
-      ansible.builtin.dnf:
-        name: intel-media-driver
-        state: present
-
-    - name: Install encrypted DVD support
-      ansible.builtin.dnf:
-        name: libdvdcss
-        state: present
-
-    - name: Install firmware from nonfree-tainted
-      ansible.builtin.dnf:
-        name: "*-firmware"
-        state: present
-        disablerepo: "*"
-        enablerepo: rpmfusion-nonfree-tainted
-
-    # TODO:
-    # Investigate Intel Vulkan Video Support
-    # Still experimental as of 17-12-26
+    - name: Configure multimedia support
+      ansible.builtin.import_tasks: tasks/multimedia.yml
 
     - name: Install Cockpit metrics packages
       ansible.builtin.dnf:
