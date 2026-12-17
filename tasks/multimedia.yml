@@ -11,7 +11,7 @@
   ansible.builtin.dnf:
     name: distribution-gpg-keys
 
-- name: Set up RPM Fusion and multimedia stack
+- name: Set up RPM Fusion repositories 
   vars:
     ver: "{{ ansible_facts.distribution_major_version }}"
   block:
