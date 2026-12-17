@@ -24,6 +24,19 @@
         - cockpit-podman
       cockpit_transactional_update_reboot_ok: true
 
+    - role: fedora.linux_system_roles.storage
+      storage_safe_mode: true
+      storage_pools:
+        - name: fedora_mayh
+          type: lvm
+          disks:
+            - sda3
+          volumes:
+            - name: root
+              size: 100%
+              fs_type: xfs
+              mount_point: /
+
   tasks:
     - name: Create systemd-logind configuration directory
       ansible.builtin.file:
@@ -153,6 +166,14 @@
         name: pmlogger
         state: started
         enabled: true
+
+    - name: Mount data disk
+      ansible.posix.mount:
+        path: /data
+        src: UUID=53f97c54-d480-442c-a874-c45052005477
+        fstype: xfs
+        opts: defaults,nofail
+        state: mounted
 
   handlers:
     - name: Reload systemd-logind
