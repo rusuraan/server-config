@@ -107,6 +107,19 @@
         opts: defaults,nofail
         state: mounted
 
+    - name: Create container user
+      ansible.builtin.user:
+        name: container
+
+    - name: Enable container user lingering
+      ansible.builtin.command:
+        cmd: "loginctl enable-linger container"
+        creates: "/var/lib/systemd/linger/container"
+
+    - name: Install systemd-container
+      ansible.builtin.dnf:
+        name: systemd-container
+
   handlers:
     - name: Reload systemd-logind
       ansible.builtin.systemd_service:
